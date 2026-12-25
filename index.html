@@ -8,8 +8,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- SheetJS untuk membaca fail Excel (.xlsx / .csv) secara terus di pelayar -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -30,7 +28,7 @@
 
     <!-- Header / Navigasi Atas -->
     <header class="bg-blue-900 text-white shadow-lg">
-        <div class="max-w-4xl mx-auto px-4 py-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="max-w-4xl mx-auto px-4 py-5 sm:px-6 flex items-center justify-center sm:justify-start">
             <div class="flex items-center space-x-3 text-center sm:text-left">
                 <div class="bg-amber-400 text-blue-950 p-2.5 rounded-xl shadow-md">
                     <i data-lucide="shield-check" class="w-7 h-7"></i>
@@ -38,12 +36,9 @@
                 <div>
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Semakan Petugas Pilihan Raya</h1>
                     <p class="text-blue-200 text-xs sm:text-sm font-medium">Parlimen P.042 Tasek Gelugor (N.04, N.05, N.06)</p>
+                    <p class="text-blue-100/90 text-[11px] sm:text-xs mt-0.5 leading-snug">Diuruskan oleh TVETMARA Seberang Perai Utara selaku Pejabat Pegawai Pengurus Parlimen P.042 Tasek Gelugor, Pulau Pinang</p>
                 </div>
             </div>
-            <button onclick="toggleAdminModal()" class="inline-flex items-center gap-2 bg-blue-800 hover:bg-blue-700 text-blue-100 text-xs sm:text-sm font-medium px-4 py-2 rounded-lg border border-blue-700 transition shadow-sm">
-                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                <span>Muat Naik Excel (Admin)</span>
-            </button>
         </div>
     </header>
 
@@ -84,25 +79,13 @@
 
                         <button 
                             type="submit" 
-                            class="w-full py-3.5 px-6 bg-blue-800 hover:bg-blue-900 active:scale-[0.99] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base"
+                            id="searchBtn"
+                            class="w-full py-3.5 px-6 bg-blue-800 hover:bg-blue-900 active:scale-[0.99] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                            <span>Semak Status Sekarang</span>
+                            <span id="searchBtnText">Semak Status Sekarang</span>
                         </button>
                     </form>
-
-                    <!-- Petunjuk Data Contoh -->
-                    <div class="mt-5 pt-4 border-t border-slate-100">
-                        <p class="text-xs text-slate-500 text-center">
-                            Status Pangkalan Data: <span id="dbStatusBadge" class="font-semibold text-amber-600">Data Contoh (4 rekod)</span>
-                        </p>
-                        <div class="mt-2 flex flex-wrap justify-center gap-1.5 text-[11px]">
-                            <button type="button" onclick="fillDemo('880512075123')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md transition">Uji KTM</button>
-                            <button type="button" onclick="fillDemo('920824075432')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md transition">Uji KPKMU</button>
-                            <button type="button" onclick="fillDemo('850101076789')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md transition">Uji PPM</button>
-                            <button type="button" onclick="fillDemo('951115078899')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md transition">Uji PPAPM</button>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -112,49 +95,6 @@
         </div>
     </main>
 
-    <!-- Modal Muat Naik Fail Excel (Admin) -->
-    <div id="adminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
-            <div class="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 class="font-semibold text-lg flex items-center gap-2">
-                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
-                    Import Data Excel (P.042)
-                </h3>
-                <button onclick="toggleAdminModal()" class="text-blue-200 hover:text-white transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-4">
-                <p class="text-sm text-slate-600">
-                    Muat naik fail <strong>KEPERLUAN SALURAN P.042.xlsx</strong> atau fail CSV anda. Sistem akan membaca kolum berkaitan secara automatik di dalam pelayar anda (selamat & sulit).
-                </p>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
-                    <p class="font-semibold text-slate-800">Tajuk kolum yang disokong:</p>
-                    <p>• <code class="bg-slate-200 px-1 rounded">NO KP</code> / <code class="bg-slate-200 px-1 rounded">IC</code></p>
-                    <p>• <code class="bg-slate-200 px-1 rounded">NAMA</code></p>
-                    <p>• <code class="bg-slate-200 px-1 rounded">JAWATAN</code> (KTM / KPKMU / PPM / PPAPM)</p>
-                    <p>• <code class="bg-slate-200 px-1 rounded">DUN</code></p>
-                    <p>• <code class="bg-slate-200 px-1 rounded">SALURAN</code> (untuk KTM & KPKMU)</p>
-                    <p>• <code class="bg-slate-200 px-1 rounded">LOKASI</code> / <code class="bg-slate-200 px-1 rounded">PUSAT MENGUNDI</code> / <code class="bg-slate-200 px-1 rounded">TEMPAT</code></p>
-                    <p>• <code class="bg-slate-200 px-1 rounded">NO HP</code> / <code class="bg-slate-200 px-1 rounded">NO TEL</code> / <code class="bg-slate-200 px-1 rounded">TELEFON</code></p>
-                </div>
-
-                <label class="block">
-                    <span class="sr-only">Pilih fail Excel</span>
-                    <input 
-                        type="file" 
-                        id="excelFileInput" 
-                        accept=".xlsx, .xls, .csv"
-                        onchange="handleFileUpload(event)"
-                        class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-slate-200 rounded-xl p-1"
-                    />
-                </label>
-
-                <div id="uploadMessage" class="hidden text-sm p-3 rounded-xl font-medium"></div>
-            </div>
-        </div>
-    </div>
-
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
         <p>&copy; 2026 Sistem Semakan Petugas Pilihan Raya P.042 Tasek Gelugor. Dibangunkan untuk kegunaan rasmi.</p>
@@ -163,80 +103,35 @@
     <script>
         // Inisialisasi ikon Lucide
         lucide.createIcons();
-// Gantikan dengan Web App URL Google Apps Script anda
+
+        // Pautan Web App Google Apps Script (/exec)
         const API_URL = "https://script.google.com/macros/s/AKfycbx5My5lm0NeFIOdCNyvFvE1IoLXoSXSdVlR6P5u4rL_d7k_jwL3c8KrzC2curvGDWeowA/exec";
 
-        // Data Contoh (Akan digantikan secara automatik apabila Admin memuat naik fail Excel)
-        let applicantsDB = [
-            {
-                ic: "880512075123",
-                nama: "AHMAD ZULKIFLI BIN HASSAN",
-                jawatan: "KTM",
-                dun: "N.041 Permatang Berangan",
-                saluran: "Saluran 2",
-                lokasi: "SK Permatang Berangan",
-                phone: "012-3456789"
-            },
-            {
-                ic: "940318075678",
-                nama: "MUHAMMAD AMIRUL BIN ZAKARIA",
-                jawatan: "KPKMU",
-                dun: "N.041 Permatang Berangan",
-                saluran: "Saluran 2",
-                lokasi: "SK Permatang Berangan",
-                phone: "013-9876543"
-            },
-            {
-                ic: "920824075432",
-                nama: "NURUL SYAFIQAH BINTI ISMAIL",
-                jawatan: "KPKMU",
-                dun: "N.042 Sungai Dua",
-                saluran: "Saluran 1",
-                lokasi: "SK Sungai Dua",
-                phone: "019-4567890"
-            },
-            {
-                ic: "850101076789",
-                nama: "MOHD FAIZAL BIN RAHMAN",
-                jawatan: "PPM",
-                dun: "N.043 Teluk Ayer Tawar",
-                saluran: "-",
-                lokasi: "Dewan Serbaguna Teluk Ayer Tawar",
-                phone: "011-23456789"
-            },
-            {
-                ic: "951115078899",
-                nama: "SITI AISYAH BINTI YUSOF",
-                jawatan: "PPAPM",
-                dun: "N.041 Permatang Berangan",
-                saluran: "-",
-                lokasi: "Pusat Penjumlahan Rasmi Undi P.042 (IKM Seberang Perai Utara)",
-                phone: "017-6543210"
-            }
-        ];
+        // Simpan rekod terakhir yang ditemui untuk rujukan pengesahan POST
+        let currentFound = null;
 
         // Senarai ARO Bertanggungjawab mengikut DUN
         const aroContacts = [
             {
-                code: "N.041",
+                code: "N.04",
                 dun: "Permatang Berangan",
-                keywords: ["PERMATANG BERANGAN", "BERANGAN PERMATANG", "041", "04"],
+                keywords: ["PERMATANG BERANGAN", "BERANGAN PERMATANG", "N.04", "04"],
                 name: "Abdussamad bin Abu Hamad",
                 phone: "019-4236571",
                 waPhone: "60194236571"
             },
             {
-                code: "N.042",
+                code: "N.05",
                 dun: "Sungai Dua",
-                keywords: ["SUNGAI DUA", "SG DUA", "042", "05"],
+                keywords: ["SUNGAI DUA", "SG DUA", "N.05", "05"],
                 name: "Saifu Muzeni bin Mariduan",
                 phone: "019-400 1655",
                 waPhone: "60194001655"
             },
             {
-                code: "N.043",
+                code: "N.06",
                 dun: "Teluk Ayer Tawar",
-                keywords: ["TELUK AYER TAWAR", "TELOK AYER TAWAR", "AYER TAWAR", "043", "06"],
+                keywords: ["TELUK AYER TAWAR", "TELOK AYER TAWAR", "AYER TAWAR", "N.06", "06"],
                 name: "Ir Hayadi bin Mustaffa",
                 phone: "012-5618343",
                 waPhone: "60125618343"
@@ -251,7 +146,7 @@
             ) || null;
         }
 
-        // Ambil / Simpan status pengesahan setuju terima dalam localStorage
+        // Ambil / Simpan status pengesahan setuju terima dalam localStorage (sandaran paparan)
         function getAcceptedRecords() {
             try {
                 return JSON.parse(localStorage.getItem("p042_accepted_records") || "{}");
@@ -260,175 +155,111 @@
             }
         }
 
+        // Hantar pengesahan setuju terima ke Google Sheets (POST)
         async function confirmAcceptance(ic) {
-    const checkbox = document.getElementById(`agreeCheckbox_${ic}`);
-    const warnEl = document.getElementById(`agreeWarning_${ic}`);
-    const btn = document.getElementById(`agreeBtn_${ic}`);
-
-    if (!checkbox || !checkbox.checked) {
-        if (warnEl) warnEl.classList.remove("hidden");
-        return;
-    }
-
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<span>Sedang menyimpan...</span>`;
-    }
-
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ ic, accepted: true })
-        });
-        const data = await res.json();
-
-        if (!data.ok) {
-            alert(data.message || "Gagal menyimpan pengesahan.");
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="check-square" class="w-4 h-4"></i><span>Sahkan Setuju Terima</span>`;
-                lucide.createIcons();
+            const checkbox = document.getElementById(`agreeCheckbox_${ic}`);
+            const warnEl = document.getElementById(`agreeWarning_${ic}`);
+            const btnEl = document.getElementById(`confirmBtn_${ic}`);
+            if (!checkbox || !checkbox.checked) {
+                if (warnEl) {
+                    warnEl.textContent = "Sila tandakan kotak setuju terima terlebih dahulu.";
+                    warnEl.classList.remove("hidden");
+                }
+                return;
             }
-            return;
-        }
 
-        handleSearch(new Event("submit"));
-    } catch (err) {
-        alert("Ralat sambungan ke pelayan. Sila cuba lagi.");
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = `<i data-lucide="check-square" class="w-4 h-4"></i><span>Sahkan Setuju Terima</span>`;
-            lucide.createIcons();
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Menyimpan Pengesahan...</span>`;
+            }
+
+            const payload = {
+                action: "confirm",
+                ic: ic,
+                nama: currentFound ? currentFound.nama : "",
+                jawatan: currentFound ? currentFound.jawatan : "",
+                dun: currentFound ? currentFound.dun : "",
+                lokasi: currentFound ? currentFound.lokasi : "",
+                saluran: currentFound ? currentFound.saluran : "",
+                phone: currentFound ? currentFound.phone : ""
+            };
+
+            try {
+                await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+
+                const nowStr = new Date().toLocaleString("ms-MY", {
+                    day: "2-digit", month: "short", year: "numeric",
+                    hour: "2-digit", minute: "2-digit"
+                });
+                const records = getAcceptedRecords();
+                records[ic] = nowStr;
+                localStorage.setItem("p042_accepted_records", JSON.stringify(records));
+
+                if (currentFound) {
+                    currentFound.status = "SETUJU TERIMA";
+                    currentFound.tarikhSah = nowStr;
+                    renderFoundCard(currentFound, currentFound.team || []);
+                }
+            } catch (err) {
+                console.error("Ralat simpan pengesahan:", err);
+                if (warnEl) {
+                    warnEl.textContent = "Gagal menyimpan pengesahan ke pelayan. Sila semak sambungan internet dan cuba semula.";
+                    warnEl.classList.remove("hidden");
+                }
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = `<i data-lucide="check-square" class="w-4 h-4"></i><span>Sahkan Setuju Terima</span>`;
+                    lucide.createIcons();
+                }
+            }
         }
-    }
-}
 
         // Bersihkan No. KP daripada sengkang dan ruang kosong (menyokong awalan 'B')
         function normalizeIC(val) {
             return String(val || "").toUpperCase().replace(/[^B0-9]/g, "").trim();
         }
 
-        // Isi contoh No. KP untuk ujian pantas
-        function fillDemo(ic) {
-            document.getElementById("icInput").value = ic;
-            handleSearch(new Event('submit'));
-        }
-
-        // Buka / Tutup Modal Admin
-        function toggleAdminModal() {
-            const modal = document.getElementById("adminModal");
-            const msg = document.getElementById("uploadMessage");
-            msg.classList.add("hidden");
-            if (modal.classList.contains("hidden")) {
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
-            } else {
-                modal.classList.add("hidden");
-                modal.classList.remove("flex");
-            }
-        }
-
-        // Baca fail Excel (.xlsx / .csv) menggunakan SheetJS
-        function handleFileUpload(event) {
-            const file = event.target.files[0];
-            const msgBox = document.getElementById("uploadMessage");
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    
-                    let extractedData = [];
-
-                    // Baca semua helaian (sheet) dalam fail Excel
-                    workbook.SheetNames.forEach(sheetName => {
-                        const sheet = workbook.Sheets[sheetName];
-                        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-
-                        rows.forEach(row => {
-                            // Cari kunci kolum secara fleksibel (tidak sensitif huruf besar/kecil)
-                            const getVal = (keywords) => {
-                                const key = Object.keys(row).find(k => 
-                                    keywords.some(kw => k.toUpperCase().includes(kw))
-                                );
-                                return key ? String(row[key]).trim() : "";
-                            };
-
-                            const icRaw = getVal(["NO KP", "NO. KP", "KAD PENGENALAN", "IC"]);
-                            const ic = normalizeIC(icRaw);
-
-                            if (ic && ic.length >= 6) {
-                                extractedData.push({
-                                    ic: ic,
-                                    nama: getVal(["NAMA"]) || "PEMOHON BERJAYA",
-                                    jawatan: getVal(["JAWATAN", "PERANAN", "TUGAS"]).toUpperCase(),
-                                    dun: getVal(["DUN"]) || sheetName,
-                                    saluran: getVal(["SALURAN"]) || "-",
-                                    lokasi: getVal(["LOKASI", "PUSAT", "TEMPAT", "SEKOLAH", "ALAMAT"]) || "Akan dimaklumkan kemudian",
-                                    phone: getVal(["NO HP", "NO. HP", "HP", "NO TEL", "NO. TEL", "TELEFON", "PHONE"]) || "-"
-                                });
-                            }
-                        });
-                    });
-
-                    if (extractedData.length > 0) {
-                        applicantsDB = extractedData;
-                        document.getElementById("dbStatusBadge").textContent = `Data Excel Aktif (${applicantsDB.length} rekod)`;
-                        document.getElementById("dbStatusBadge").className = "font-semibold text-emerald-600";
-                        
-                        msgBox.textContent = `Berjaya mengimport ${extractedData.length} rekod petugas daripada fail Excel!`;
-                        msgBox.className = "text-sm p-3 rounded-xl font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 block";
-                    } else {
-                        msgBox.textContent = "Tiada rekod No. KP dijumpai. Sila pastikan kolum bertajuk 'NO KP' atau 'IC' wujud.";
-                        msgBox.className = "text-sm p-3 rounded-xl font-medium bg-amber-50 text-amber-700 border border-amber-200 block";
-                    }
-                } catch (err) {
-                    msgBox.textContent = "Ralat membaca fail Excel. Sila cuba fail .xlsx atau .csv yang sah.";
-                    msgBox.className = "text-sm p-3 rounded-xl font-medium bg-red-50 text-red-700 border border-red-200 block";
-                }
+        // Padankan struktur field fleksibel daripada respons Google Apps Script
+        function mapRecord(raw) {
+            if (!raw || typeof raw !== "object") return null;
+            return {
+                ic: normalizeIC(raw.ic || raw.IC || raw["NO KP"] || raw.nokp || ""),
+                nama: String(raw.nama || raw.NAMA || raw.name || "-").trim(),
+                jawatan: String(raw.jawatan || raw.JAWATAN || raw.role || "-").trim(),
+                dun: String(raw.dun || raw.DUN || "-").trim(),
+                saluran: String(raw.saluran || raw.SALURAN || "-").trim(),
+                lokasi: String(raw.lokasi || raw.LOKASI || raw.pusatMengundi || raw["PUSAT MENGUNDI"] || raw.dm || "-").trim(),
+                phone: String(raw.phone || raw.hp || raw.HP || raw["NO HP"] || raw["NO TEL"] || "-").trim(),
+                status: String(raw.status || raw.STATUS || "").trim(),
+                tarikhSah: String(raw.tarikhSah || raw.acceptedAt || raw.TIMESTAMP || "").trim(),
+                team: Array.isArray(raw.team) ? raw.team : (Array.isArray(raw.rakan) ? raw.rakan : (Array.isArray(raw.pasukan) ? raw.pasukan : []))
             };
-            reader.readAsArrayBuffer(file);
         }
 
-        // Proses Carian No. KP
-        async function handleSearch(event) {
-    event.preventDefault();
-    const rawInput = document.getElementById("icInput").value;
-    const searchIC = normalizeIC(rawInput);
-    const resultContainer = document.getElementById("resultContainer");
-
-    if (!searchIC) return;
-
-    resultContainer.classList.remove("hidden");
-    resultContainer.innerHTML = `
-        <div class="bg-white rounded-2xl shadow-lg p-6 text-center text-sm text-slate-600">
-            Sedang menyemak rekod...
-        </div>
-    `;
-
-    try {
-        const res = await fetch(`${API_URL}?ic=${encodeURIComponent(searchIC)}`);
-        const data = await res.json();
-
-        if (!data.ok) {
-            resultContainer.innerHTML = `
-                <div class="bg-red-50 border border-red-200 rounded-2xl p-5 text-sm text-red-700 text-center">
-                    ${data.message || "Ralat semasa menyemak data."}
-                </div>
-            `;
-            return;
-        }
-
-        if (data.found) {
-            const found = data.applicant;
-            const peers = data.channelPeers || [];
-            const role = (found.jawatan || "").toUpperCase();
+        // Papar kad keputusan petugas terpilih
+        function renderFoundCard(found, rawTeam) {
+            const resultContainer = document.getElementById("resultContainer");
+            const role = found.jawatan.toUpperCase();
             const isKTM = role.includes("KTM");
             const isKPKMU = role.includes("KPKMU") || role.includes("KP/KMU");
             const isChannelRole = isKTM || isKPKMU;
+
+            const teamList = (Array.isArray(rawTeam) ? rawTeam : []).map(mapRecord).filter(Boolean).filter(t => t.ic !== found.ic);
+
+            const sameChannelKPKMU = isKTM ? teamList.filter(item => {
+                const itemRole = item.jawatan.toUpperCase();
+                return itemRole.includes("KPKMU") || itemRole.includes("KP/KMU");
+            }) : [];
+
+            const sameChannelTeam = isKPKMU ? [...teamList].sort((a, b) => {
+                const aIsKTM = a.jawatan.toUpperCase().includes("KTM") ? 0 : 1;
+                const bIsKTM = b.jawatan.toUpperCase().includes("KTM") ? 0 : 1;
+                return aIsKTM - bIsKTM;
+            }) : [];
 
             const roleMap = {
                 "KTM": "Ketua Tempat Mengundi (KTM)",
@@ -439,14 +270,12 @@
                 "PAPM": "Pembantu Am Pusat Mengundi (PAPM)",
                 "KPDP": "Kerani Penyemak Daftar Pemilih (KPDP)"
             };
-            const roleFullName = roleMap[role] || found.jawatanRaw || found.jawatan;
-            const acceptedAt = data.confirmation && data.confirmation.accepted
-                ? data.confirmation.timestamp
-                : null;
-            const aro = data.aro || getAROByDun(found.dun);
-            const saluranLabel = found.saluran ? `Saluran ${found.saluran}` : "-";
-            const aroDigits = aro && aro.phone ? aro.phone.replace(/[^0-9]/g, "") : "";
-            const waPhone = aroDigits.startsWith("60") ? aroDigits : `6${aroDigits}`;
+            const roleFullName = roleMap[role] || found.jawatan;
+
+            const acceptedRecords = getAcceptedRecords();
+            const isServerConfirmed = found.status && (found.status.toUpperCase().includes("SETUJU") || found.status.toUpperCase().includes("SAH"));
+            const acceptedAt = isServerConfirmed ? (found.tarikhSah || acceptedRecords[found.ic] || "Telah direkodkan") : acceptedRecords[found.ic];
+            const aro = getAROByDun(found.dun);
 
             resultContainer.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-xl border-2 border-emerald-500 overflow-hidden">
@@ -483,42 +312,74 @@
                                 <i data-lucide="map-pin" class="w-5 h-5 text-amber-600 mt-0.5 shrink-0"></i>
                                 <div>
                                     <p class="text-xs font-bold text-amber-800 uppercase tracking-wider">Penempatan Saluran (KTM / KPKMU)</p>
-                                    <p class="text-lg font-extrabold text-amber-900 mt-0.5">${saluranLabel}</p>
-                                    <p class="text-sm text-amber-800 mt-0.5 font-medium">${found.pusat}</p>
+                                    <p class="text-lg font-extrabold text-amber-900 mt-0.5">${found.saluran}</p>
+                                    <p class="text-sm text-amber-800 mt-0.5 font-medium">${found.lokasi}</p>
                                 </div>
                             </div>
                         ` : `
                             <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
                                 <i data-lucide="building-2" class="w-5 h-5 text-blue-600 mt-0.5 shrink-0"></i>
                                 <div>
-                                    <p class="text-xs font-bold text-blue-800 uppercase tracking-wider">Lokasi Bertugas (${found.jawatanRaw || found.jawatan})</p>
-                                    <p class="text-base font-bold text-blue-950 mt-0.5">${found.pusat}</p>
+                                    <p class="text-xs font-bold text-blue-800 uppercase tracking-wider">Lokasi Bertugas (${found.jawatan})</p>
+                                    <p class="text-base font-bold text-blue-950 mt-0.5">${found.lokasi}</p>
                                 </div>
                             </div>
                         `}
 
-                        ${(isKTM || isKPKMU) ? `
+                        ${isKTM ? `
+                            <!-- Senarai KPKMU di bawah saluran yang sama dengan KTM -->
                             <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-2.5">
                                 <div class="flex items-center gap-2 text-indigo-900">
                                     <i data-lucide="users" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                                    <p class="text-xs font-bold uppercase tracking-wider">
-                                        ${isKTM ? `Senarai KPKMU Di Bawah ${saluranLabel}` : `Senarai KTM & KPKMU Di ${saluranLabel}`}
-                                    </p>
+                                    <p class="text-xs font-bold uppercase tracking-wider">Senarai KPKMU Di Bawah ${found.saluran}</p>
                                 </div>
-                                ${peers.length > 0 ? `
+                                ${sameChannelKPKMU.length > 0 ? `
                                     <div class="space-y-2">
-                                        ${peers.map((t, idx) => {
-                                            const isLeader = String(t.jawatan || "").toUpperCase().includes("KTM");
-                                            const phoneClean = String(t.noHp || "").replace(/[^0-9]/g, "");
+                                        ${sameChannelKPKMU.map((k, idx) => `
+                                            <div class="bg-white border border-indigo-100 rounded-lg p-3 flex items-center justify-between gap-2 shadow-sm">
+                                                <div>
+                                                    <p class="text-sm font-bold text-slate-900">${idx + 1}. ${k.nama}</p>
+                                                    <p class="text-xs text-slate-500">No. Tel: ${k.phone && k.phone !== '-' ? k.phone : 'Tiada maklumat'}</p>
+                                                </div>
+                                                <div class="flex items-center gap-1.5 shrink-0">
+                                                    ${k.phone && k.phone !== '-' ? `
+                                                        <a href="tel:${k.phone.replace(/[^0-9]/g, '')}" class="p-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-md transition" title="Hubungi">
+                                                            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                                                        </a>
+                                                    ` : ''}
+                                                    <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-800 rounded-md">${k.jawatan}</span>
+                                                </div>
+                                            </div>
+                                        `).join("")}
+                                    </div>
+                                ` : `
+                                    <p class="text-xs text-slate-600 italic bg-white/70 border border-indigo-100 rounded-lg p-3">
+                                        Tiada rekod KPKMU ditemui buat masa ini bagi ${found.saluran} di ${found.lokasi}.
+                                    </p>
+                                `}
+                            </div>
+                        ` : ''}
+
+                        ${isKPKMU ? `
+                            <!-- Senarai KTM & KPKMU di saluran yang sama untuk rujukan KPKMU -->
+                            <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-2.5">
+                                <div class="flex items-center gap-2 text-indigo-900">
+                                    <i data-lucide="users" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                                    <p class="text-xs font-bold uppercase tracking-wider">Senarai KTM & KPKMU Di ${found.saluran}</p>
+                                </div>
+                                ${sameChannelTeam.length > 0 ? `
+                                    <div class="space-y-2">
+                                        ${sameChannelTeam.map((t, idx) => {
+                                            const isLeader = t.jawatan.toUpperCase().includes("KTM");
                                             return `
                                             <div class="bg-white border ${isLeader ? 'border-amber-300' : 'border-indigo-100'} rounded-lg p-3 flex items-center justify-between gap-2 shadow-sm">
                                                 <div>
                                                     <p class="text-sm font-bold text-slate-900">${idx + 1}. ${t.nama}</p>
-                                                    <p class="text-xs text-slate-500">No. Tel: ${t.noHp || 'Tiada maklumat'}</p>
+                                                    <p class="text-xs text-slate-500">No. Tel: ${t.phone && t.phone !== '-' ? t.phone : 'Tiada maklumat'}</p>
                                                 </div>
                                                 <div class="flex items-center gap-1.5 shrink-0">
-                                                    ${phoneClean ? `
-                                                        <a href="tel:${phoneClean}" class="p-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-md transition" title="Hubungi">
+                                                    ${t.phone && t.phone !== '-' ? `
+                                                        <a href="tel:${t.phone.replace(/[^0-9]/g, '')}" class="p-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-md transition" title="Hubungi">
                                                             <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                                                         </a>
                                                     ` : ''}
@@ -530,12 +391,13 @@
                                     </div>
                                 ` : `
                                     <p class="text-xs text-slate-600 italic bg-white/70 border border-indigo-100 rounded-lg p-3">
-                                        Tiada rekod rakan saluran ditemui buat masa ini bagi ${saluranLabel} di ${found.pusat}.
+                                        Tiada rekod KTM atau KPKMU lain ditemui buat masa ini bagi ${found.saluran} di ${found.lokasi}.
                                     </p>
                                 `}
                             </div>
                         ` : ''}
 
+                        <!-- Bahagian 1: Pengesahan Setuju Terima Sebelum 1 Disember 2027 -->
                         <div class="border-t border-slate-200 pt-4">
                             ${acceptedAt ? `
                                 <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-start gap-3">
@@ -563,9 +425,9 @@
                                     </p>
                                     <button 
                                         type="button" 
-                                        id="agreeBtn_${found.ic}"
+                                        id="confirmBtn_${found.ic}"
                                         onclick="confirmAcceptance('${found.ic}')"
-                                        class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-2"
+                                        class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-2 disabled:opacity-60"
                                     >
                                         <i data-lucide="check-square" class="w-4 h-4"></i>
                                         <span>Sahkan Setuju Terima</span>
@@ -574,6 +436,7 @@
                             `}
                         </div>
 
+                        <!-- Bahagian 2: Maklumat ARO Bertanggungjawab -->
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
                             <div class="flex items-center gap-2 text-slate-800">
                                 <i data-lucide="phone-call" class="w-4 h-4 text-blue-700"></i>
@@ -582,20 +445,32 @@
                             ${aro ? `
                                 <div class="bg-white border border-slate-200 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                     <div>
-                                        <p class="text-[11px] font-semibold text-blue-700 uppercase">${aro.dunLabel || aro.dun || found.dun}</p>
+                                        <p class="text-[11px] font-semibold text-blue-700 uppercase">${aro.code} ${aro.dun}</p>
                                         <p class="text-sm font-bold text-slate-900">${aro.name}</p>
                                         <p class="text-xs font-medium text-slate-600">${aro.phone}</p>
                                     </div>
                                     <div class="flex gap-2">
-                                        <a href="tel:${aroDigits}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg transition">
+                                        <a href="tel:${aro.phone.replace(/[^0-9]/g, '')}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg transition">
                                             <i data-lucide="phone" class="w-3.5 h-3.5"></i> Telefon
                                         </a>
-                                        <a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
+                                        <a href="https://wa.me/${aro.waPhone}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
                                             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                                         </a>
                                     </div>
                                 </div>
-                            ` : ''}
+                            ` : `
+                                <div class="grid grid-cols-1 gap-2">
+                                    ${aroContacts.map(item => `
+                                        <div class="bg-white border border-slate-200 rounded-lg p-2.5 flex items-center justify-between gap-2">
+                                            <div>
+                                                <p class="text-[11px] font-semibold text-blue-700">${item.code} ${item.dun}</p>
+                                                <p class="text-xs font-bold text-slate-900">${item.name}</p>
+                                            </div>
+                                            <a href="tel:${item.phone.replace(/[^0-9]/g, '')}" class="text-xs font-semibold text-blue-700 hover:underline whitespace-nowrap">${item.phone}</a>
+                                        </div>
+                                    `).join("")}
+                                </div>
+                            `}
                         </div>
 
                         <p class="text-xs text-slate-500 text-center pt-1">
@@ -604,39 +479,90 @@
                     </div>
                 </div>
             `;
-        } else {
-            resultContainer.innerHTML = `
-                <div class="bg-white rounded-2xl shadow-xl border-2 border-slate-300 overflow-hidden">
-                    <div class="bg-slate-700 px-6 py-4 text-white flex items-center gap-3">
-                        <div class="bg-white/10 p-2 rounded-full">
-                            <i data-lucide="info" class="w-6 h-6 text-slate-200"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-lg">DUKACITA, TIDAK TERPILIH</h3>
-                            <p class="text-slate-300 text-xs sm:text-sm">No. KP: ${searchIC}</p>
-                        </div>
-                    </div>
-                    <div class="p-6 text-center space-y-3">
-                        <p class="text-slate-600 text-sm leading-relaxed">
-                            Maaf, permohonan anda sebagai petugas pilihan raya bagi Parlimen <strong>P.042 Tasek Gelugor</strong> tidak tersenarai buat masa ini.
-                        </p>
-                        <p class="text-xs text-slate-500">
-                            Terima kasih di atas kesudian dan minat anda untuk berkhidmat.
-                        </p>
-                    </div>
-                </div>
-            `;
-        }
-    } catch (err) {
-        resultContainer.innerHTML = `
-            <div class="bg-red-50 border border-red-200 rounded-2xl p-5 text-sm text-red-700 text-center">
-                Tidak dapat berhubung dengan pelayan Google Sheets. Sila pastikan <code>API_URL</code> betul dan akses Web App diset kepada <strong>Anyone</strong>.
-            </div>
-        `;
-    }
 
-    lucide.createIcons();
-}
+            resultContainer.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        // Proses Carian No. KP melalui Google Apps Script (GET)
+        async function handleSearch(event) {
+            event.preventDefault();
+            const rawInput = document.getElementById("icInput").value;
+            const searchIC = normalizeIC(rawInput);
+            const resultContainer = document.getElementById("resultContainer");
+            const searchBtn = document.getElementById("searchBtn");
+            const searchBtnText = document.getElementById("searchBtnText");
+
+            if (!searchIC) return;
+
+            searchBtn.disabled = true;
+            searchBtnText.textContent = "Sedang Menyemak...";
+            resultContainer.classList.add("hidden");
+
+            try {
+                const response = await fetch(`${API_URL}?ic=${encodeURIComponent(searchIC)}`);
+                const data = await response.json();
+
+                // Sokong pelbagai format respons JSON daripada Apps Script
+                const rawRecord = data && data.found !== false ? (data.data || data.record || (data.ic || data.IC || data["NO KP"] ? data : null)) : null;
+                const found = mapRecord(rawRecord);
+
+                if (found && found.ic) {
+                    const team = Array.isArray(data.team) ? data.team : (Array.isArray(data.rakan) ? data.rakan : (Array.isArray(data.pasukan) ? data.pasukan : found.team));
+                    found.team = team;
+                    currentFound = found;
+                    renderFoundCard(found, team);
+                } else {
+                    currentFound = null;
+                    resultContainer.innerHTML = `
+                        <div class="bg-white rounded-2xl shadow-xl border-2 border-slate-300 overflow-hidden">
+                            <div class="bg-slate-700 px-6 py-4 text-white flex items-center gap-3">
+                                <div class="bg-white/10 p-2 rounded-full">
+                                    <i data-lucide="info" class="w-6 h-6 text-slate-200"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg">DUKACITA, TIDAK TERPILIH</h3>
+                                    <p class="text-slate-300 text-xs sm:text-sm">No. KP: ${searchIC}</p>
+                                </div>
+                            </div>
+                            <div class="p-6 text-center space-y-3">
+                                <p class="text-slate-600 text-sm leading-relaxed">
+                                    Maaf, permohonan anda sebagai petugas pilihan raya bagi Parlimen <strong>P.042 Tasek Gelugor</strong> tidak tersenarai buat masa ini.
+                                </p>
+                                <p class="text-xs text-slate-500">
+                                    Terima kasih di atas kesudian dan minat anda untuk berkhidmat.
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    resultContainer.classList.remove("hidden");
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.error("Ralat carian API:", err);
+                resultContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl shadow-xl border-2 border-red-300 overflow-hidden">
+                        <div class="bg-red-600 px-6 py-4 text-white flex items-center gap-3">
+                            <div class="bg-white/15 p-2 rounded-full">
+                                <i data-lucide="wifi-off" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg">RALAT SAMBUNGAN</h3>
+                                <p class="text-red-100 text-xs sm:text-sm">Tidak dapat menghubungi pangkalan data buat masa ini.</p>
+                            </div>
+                        </div>
+                        <div class="p-6 text-center space-y-2">
+                            <p class="text-slate-600 text-sm">Sila pastikan sambungan internet stabil dan cuba tekan <strong>Semak Status Sekarang</strong> semula sebentar lagi.</p>
+                        </div>
+                    </div>
+                `;
+                resultContainer.classList.remove("hidden");
+                lucide.createIcons();
+            } finally {
+                searchBtn.disabled = false;
+                searchBtnText.textContent = "Semak Status Sekarang";
+            }
+        }
     </script>
 </body>
 </html>
