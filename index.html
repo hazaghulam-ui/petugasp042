@@ -147,16 +147,33 @@
             ) || null;
         }
 
-        // Ambil / Simpan status pengesahan setuju terima dalam localStorage (sandaran paparan)
-        function getAcceptedRecords() {
-            try {
-                return JSON.parse(localStorage.getItem("p042_accepted_records") || "{}");
-            } catch {
-                return {};
+        function tarikhSahSahaja(value) {
+            const months = 'Januari Februari Mac April Mei Jun Julai Ogos September Oktober November Disember'.split(' ');
+            const s = String(value || '').trim();
+            let d, m, y, match;
+            if ((match = s.match(/^(\d{4})-(\d\d)-(\d\d)(?:T|\b)/))) {
+                [,y,m,d] = match;
+                if (/T.*(?:Z|[+-]\d\d:?\d\d)$/i.test(s) && Number.isFinite(Date.parse(s))) {
+                    const local = new Date(Date.parse(s)+28800000);
+                    d=local.getUTCDate(); m=local.getUTCMonth()+1; y=local.getUTCFullYear();
+                }
+            } else if ((match = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/))) {
+                [,d,m,y] = match;
+            } else {
+                let word;
+                if ((match = s.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})\b/i))) {
+                    [,d,word,y] = match;
+                } else if ((match = s.match(/^(?:[a-z]+\s+)?([a-z]+)\s+(\d{1,2}),?\s+(\d{4})\b/i))) {
+                    [,word,d,y] = match;
+                } else return '';
+                const key = word.slice(0,3).toLowerCase();
+                m = months.findIndex(name => name.slice(0,3).toLowerCase() === key)+1 ||
+                    'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(key)+1;
             }
+            if (!(m>=1 && m<=12 && d>=1 && d<=new Date(Date.UTC(+y,+m,0)).getUTCDate())) return '';
+            return Number(d)+' '+months[m-1]+' '+y;
         }
 
-        // Hantar pengesahan setuju terima ke Google Sheets (POST)
         async function confirmAcceptance(ic) {
             const checkbox = document.getElementById(`agreeCheckbox_${ic}`);
             const warnEl = document.getElementById(`agreeWarning_${ic}`);
@@ -186,21 +203,16 @@
             };
 
             try {
-                await fetch(API_URL, {
+                const response = await fetch(API_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(payload)
                 });
 
-                const nowStr = new Date().toLocaleString("ms-MY", {
-                    day: "2-digit", month: "short", year: "numeric",
-                    hour: "2-digit", minute: "2-digit"
-                });
-                const records = getAcceptedRecords();
-                records[ic] = nowStr;
-                localStorage.setItem("p042_accepted_records", JSON.stringify(records));
-
-                if (currentFound) {
+                const answer = await response.json();
+                if (!response.ok || answer.ok !== true || !answer.tarikhSah) throw Error("Pengesahan belum disahkan");
+                const nowStr = answer.tarikhSah;
+                if (currentFound && currentFound.ic === ic) {
                     currentFound.status = "SETUJU TERIMA";
                     currentFound.tarikhSah = nowStr;
                     renderFoundCard(currentFound, currentFound.team || []);
@@ -208,7 +220,7 @@
             } catch (err) {
                 console.error("Ralat simpan pengesahan:", err);
                 if (warnEl) {
-                    warnEl.textContent = "Gagal menyimpan pengesahan ke pelayan. Sila semak sambungan internet dan cuba semula.";
+                    warnEl.textContent = "Simpanan belum dapat disahkan. Semak status semula sebelum mencuba lagi.";
                     warnEl.classList.remove("hidden");
                 }
                 if (btnEl) {
@@ -273,9 +285,8 @@
             };
             const roleFullName = roleMap[role] || found.jawatan;
 
-            const acceptedRecords = getAcceptedRecords();
-            const isServerConfirmed = found.status && (found.status.toUpperCase().includes("SETUJU") || found.status.toUpperCase().includes("SAH"));
-            const acceptedAt = isServerConfirmed ? (found.tarikhSah || acceptedRecords[found.ic] || "Telah direkodkan") : acceptedRecords[found.ic];
+            const isServerConfirmed = found.status.toUpperCase() === "SETUJU TERIMA";
+            const tarikhPaparan = tarikhSahSahaja(found.tarikhSah);
             const aro = getAROByDun(found.dun);
 
             resultContainer.innerHTML = `
@@ -400,12 +411,12 @@
 
                         <!-- Bahagian 1: Pengesahan Setuju Terima Sebelum 1 Disember 2027 -->
                         <div class="border-t border-slate-200 pt-4">
-                            ${acceptedAt ? `
+                            ${isServerConfirmed ? `
                                 <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-start gap-3">
                                     <i data-lucide="badge-check" class="w-6 h-6 text-emerald-600 shrink-0 mt-0.5"></i>
                                     <div>
                                         <p class="text-sm font-bold text-emerald-900">Pengesahan Setuju Terima Direkodkan</p>
-                                        <p class="text-xs text-emerald-700 mt-0.5">Terima kasih. Anda telah bersetuju menerima lantikan ini pada <strong>${acceptedAt}</strong>.</p>
+                                        <p class="text-xs text-emerald-700 mt-0.5">Terima kasih. Anda telah bersetuju menerima lantikan ini${tarikhPaparan ? ` pada <strong>${tarikhPaparan}</strong>` : ""}.</p>
                                     </div>
                                 </div>
                             ` : `
@@ -501,14 +512,13 @@
             resultContainer.classList.add("hidden");
 
             try {
-                const response = await fetch(`${API_URL}?ic=${encodeURIComponent(searchIC)}`);
+                const response = await fetch(API_URL+"?ic="+encodeURIComponent(searchIC),{cache:"no-store"});
                 const data = await response.json();
+                if (!response.ok || data.ok === false || data.error || typeof data.found !== "boolean" || (!data.found && data.message)) throw Error("Semakan gagal");
+                const found = data.found ? mapRecord(data.data || data.record || data) : null;
+                if (data.found && found?.ic !== searchIC) throw Error("Rekod tidak sepadan");
 
-                // Sokong pelbagai format respons JSON daripada Apps Script
-                const rawRecord = data && data.found !== false ? (data.data || data.record || (data.ic || data.IC || data["NO KP"] ? data : null)) : null;
-                const found = mapRecord(rawRecord);
-
-                if (found && found.ic) {
+                if (data.found === true && found?.ic === searchIC) {
                     const team = Array.isArray(data.team) ? data.team : (Array.isArray(data.rakan) ? data.rakan : (Array.isArray(data.pasukan) ? data.pasukan : found.team));
                     found.team = team;
                     currentFound = found;
@@ -548,8 +558,8 @@
                                 <i data-lucide="wifi-off" class="w-6 h-6 text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-lg">RALAT SAMBUNGAN</h3>
-                                <p class="text-red-100 text-xs sm:text-sm">Tidak dapat menghubungi pangkalan data buat masa ini.</p>
+                                <h3 class="font-bold text-lg">SEMAKAN TIDAK DAPAT DILENGKAPKAN</h3>
+                                <p class="text-red-100 text-xs sm:text-sm">Semak format No. KP atau cuba lagi.</p>
                             </div>
                         </div>
                         <div class="p-6 text-center space-y-2">
