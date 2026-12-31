@@ -256,7 +256,10 @@
         // Papar kad keputusan petugas terpilih
         function renderFoundCard(found, rawTeam) {
             const resultContainer = document.getElementById("resultContainer");
-            const role = found.jawatan.toUpperCase();
+            const rawRole = found.jawatan.toUpperCase().replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+            const role = /\bPPAPM\b/.test(rawRole) ||
+                /^PEMBANTU PENYELIA KERANI PUSAT MENGUNDI$/.test(rawRole.replace(/[^A-Z]+/g, " ").trim())
+                ? "PPAPM" : rawRole;
             const isKTM = role.includes("KTM");
             const isKPKMU = role.includes("KPKMU") || role.includes("KP/KMU");
             const isChannelRole = isKTM || isKPKMU;
@@ -279,7 +282,7 @@
                 "KPKMU": "Kerani Pengundian / Kerani Mengira Undi (KPKMU)",
                 "KP/KMU": "Kerani Pengundian / Kerani Mengira Undi (KP/KMU)",
                 "PPM": "Penyelia Pusat Mengundi (PPM)",
-                "PPAPM": "Pembantu Penyelia / Kerani Pusat Mengundi (PPAPM)",
+                "PPAPM": "Penyemak & Pemandu Pusat Mengundi (PPAPM)",
                 "PAPM": "Pembantu Am Pusat Mengundi (PAPM)",
                 "KPDP": "Kerani Penyemak Daftar Pemilih (KPDP)"
             };
@@ -332,7 +335,7 @@
                             <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
                                 <i data-lucide="building-2" class="w-5 h-5 text-blue-600 mt-0.5 shrink-0"></i>
                                 <div>
-                                    <p class="text-xs font-bold text-blue-800 uppercase tracking-wider">Lokasi Bertugas (${found.jawatan})</p>
+                                    <p class="text-xs font-bold text-blue-800 uppercase tracking-wider">Lokasi Bertugas (${role === "PPAPM" ? role : found.jawatan})</p>
                                     <p class="text-base font-bold text-blue-950 mt-0.5">${found.lokasi}</p>
                                 </div>
                             </div>
